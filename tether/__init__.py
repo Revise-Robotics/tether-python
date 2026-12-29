@@ -22,11 +22,15 @@ class Tether:
     JSON-RPC client for an Arduino running the Tether library.
 
     Usage:
-        device = Tether("/dev/ttyACM0")
-        device.ping()              # {"command": "ping", "status": "pong"}
-        device.get_a2()            # {"command": "get_a2", "raw": 0, "voltage": 0.0}
-        device.set_focus(0.5)      # positional arg sent as "value"
-        device.set_focus(value=0.5, zoom=3)  # kwargs sent as-is
+        with Tether("/dev/ttyACM0") as device:
+            reply = device.ping()
+
+    Serial exchange (one JSON line in each direction):
+        Request:       {"command":"ping"}
+        Example reply: {"command":"ping","status":"pong"}
+
+    The return value is the decoded reply, not the outgoing request.
+    For example, device.set_focus(0.5) sends {"command":"set_focus","value":0.5}.
     """
 
     def __init__(self, serial_port="/dev/ttyACM0", baud=9600, timeout=5.0):
